@@ -2,8 +2,11 @@
 
 **Continuation-Aware Trajectory Commitment for Autonomous Driving via Frozen Tabular Foundation Models**
 
-Xin Gao · Xueyuan Li · Zhaoyang Ma · Lihua Xie  
 Beijing Institute of Technology · Nanyang Technological University
+
+**Paper submission is in progress. We will open-source the full codebase soon.**
+
+论文正在投稿中，全部代码将于近期开源。
 
 [**Watch the synchronized comparisons**](https://xingao-bit.github.io/TabPlan/) · [中文主页](https://xingao-bit.github.io/TabPlan/?lang=zh)
 

@@ -31,10 +31,10 @@ h1 {font-weight:500;line-height:1.23}
 .wordmark img {width:.95em;height:.95em;margin-right:.09em}
 .paper-title {display:block;margin:15px auto 0;font-size:clamp(23px,2vw,31px);letter-spacing:-.025em;text-wrap:balance}
 .paper-title.zh {letter-spacing:.01em}
-.authors,.affiliations {display:flex;justify-content:center;flex-wrap:wrap}
-.authors {font-size:18px;font-weight:500;gap:5px 27px;margin-top:20px}
-.affiliations {font-size:15px;color:var(--muted);gap:5px 22px;margin-top:4px}
-sup {color:var(--teal);font-size:.66em;margin:0 .16em;vertical-align:super;line-height:0}
+.affiliations {display:flex;justify-content:center;align-items:center;font-size:18px;font-weight:500;gap:0 19px;margin-top:18px}
+.affiliations>span+span {display:flex;align-items:center;gap:19px}
+.affiliations>span+span:before {content:"";display:block;width:4px;height:4px;border-radius:50%;background:#94aaa9}
+.release {margin:7px auto 0;color:var(--teal);font-size:16px;font-weight:500;line-height:1.5;text-wrap:balance}
 .gallery,.results,.overview,footer {border-top:1px solid var(--line)}
 .gallery,.results,.overview {padding:29px 0 0}
 .section-top {gap:12px 22px;flex-wrap:wrap}
@@ -137,8 +137,9 @@ html[lang=zh-CN] :is(h2,h3,.method) {letter-spacing:0}
   .hero {padding:8px 0 24px}
   .wordmark {font-size:53px}
   .paper-title {font-size:21px;line-height:1.32}
-  .authors {font-size:16px;gap:5px 14px;margin-top:17px}
-  .affiliations {font-size:14px;gap:1px 13px;margin-top:7px}
+  .affiliations {font-size:16px;gap:1px 13px;margin-top:14px}
+  .affiliations>span+span {gap:13px}
+  .release {font-size:15px}
   .intro {font-size:15px}
   .filters {width:100%;justify-content:space-between;gap:0;padding:3px}
   .filters button {font-size:14px;padding:7px 6px;flex:1}
@@ -181,20 +182,19 @@ html[lang=zh-CN] :is(h2,h3,.method) {letter-spacing:0}
   .play {margin-right:4px}
   .phase {width:56px}
   .results .result-note {font-size:15px}
-  .authors {font-size:15px}
   .filters button {font-size:13px;padding:7px 4px}
   .reading {margin-left:4px}
   .reading[open] div {font-size:15px}
   footer {font-size:13px;line-height:1.8}
   .paper-title {margin-top:10px}
-  .authors {margin-top:12px}
+  .affiliations {margin-top:12px;font-size:15px}
+  html[lang=en] .affiliations {flex-direction:column}
+  html[lang=en] .affiliations>span+span:before {display:none}
+  .release {font-size:14px}
   .wordmark {font-size:46px}
   .scene {padding-top:20px}
 }
 @media(max-width:450px) {
-  .authors {display:grid;grid-template-columns:repeat(2,max-content);column-gap:21px}
-  .authors>span:nth-child(odd) {text-align:right}
-  .authors>span:nth-child(even) {text-align:left}
   .paper-title {font-size:19px}
   .nav nav {gap:13px}
   .nav {font-size:13px}
@@ -215,7 +215,7 @@ html[lang=zh-CN] :is(h2,h3,.method) {letter-spacing:0}
   .hero {padding:0 0 23px}
   .wordmark {font-size:clamp(48px,7.4vh,62px)}
   .paper-title {font-size:clamp(22px,3.2vh,27px);margin-top:10px}
-  .authors {margin-top:14px}
+  .affiliations {margin-top:13px}
   .gallery {padding-top:22px}
   .section-top {margin-bottom:8px}
   .scene {padding-top:20px}
