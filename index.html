@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabPlan | Trajectory selection for autonomous driving</title>
+  <meta name="description" content="Compare how three methods choose a four-second driving trajectory across six recorded scenes in Boston, Las Vegas, Pittsburgh and Singapore.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="TabPlan">
+  <meta property="og:description" content="How should a car choose between several plausible paths? Compare six driving scenes across four cities.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xingao-bit.github.io/TabPlan/">
+  <meta property="og:image" content="https://xingao-bit.github.io/TabPlan/media/preview.jpg">
+  <meta property="og:image:alt" content="TabPlan trajectory overlaid on a front-camera view at a fork in Singapore.">
+  <link rel="canonical" href="https://xingao-bit.github.io/TabPlan/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="media/singapore-turn.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="scenes.js" defer></script>
+  <script src="player.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#scenes"><span class="en">Skip to videos</span><span class="zh">跳至视频</span></a>
+  <header class="nav wrap">
+    <nav aria-label="Sections">
+      <a href="#scenes"><span class="en">Scenes</span><span class="zh">场景对比</span></a>
+      <a href="#results"><span class="en">Results</span><span class="zh">实验结果</span></a>
+      <a href="#overview"><span class="en">Overview</span><span class="zh">研究简介</span></a>
+    </nav>
+    <div class="actions">
+      <button type="button" id="locale" aria-label="Switch to Chinese" lang="zh-CN">中文</button>
+      <a class="github" href="https://github.com/XinGao-bit/TabPlan" aria-label="GitHub">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.58 11.58 0 0 0 8.34 23.28c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.09 11.09 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.75.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.43-5.29 5.72.42.36.79 1.06.79 2.14v3.21c0 .31.21.67.8.56A11.58 11.58 0 0 0 12 .7Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="title">
+      <h1 id="title">
+        <span class="wordmark"><img src="mark.svg" width="70" height="70" alt="">Tab<span>Plan</span></span>
+        <span class="paper-title en">Continuation-Aware Trajectory Commitment for Autonomous Driving<br class="wide"> via Frozen Tabular Foundation Models</span>
+        <span class="paper-title zh">借助表格基础模型，在陌生城市选择合适的行驶轨迹</span>
+      </h1>
+      <p class="authors"><span>Xin Gao<sup>1,2</sup></span> <span>Xueyuan Li<sup>1</sup></span> <span>Zhaoyang Ma<sup>1</sup></span> <span>Lihua Xie<sup>2</sup></span></p>
+      <p class="affiliations"><span><sup>1</sup><span class="en">Beijing Institute of Technology</span><span class="zh">北京理工大学</span></span> <span><sup>2</sup><span class="en">Nanyang Technological University</span><span class="zh">南洋理工大学</span></span></p>
+    </section>
+    <section class="wrap gallery" id="scenes" aria-labelledby="scenes-label">
+      <div class="section-top">
+        <h2 id="scenes-label"><span class="en">Driving scenes</span><span class="zh">实车场景对比</span></h2>
+        <div id="filters" class="filters" role="group" aria-label="Filter by city"></div>
+        <select id="city" aria-label="Filter by city"></select>
+      </div>
+      <p class="intro en">Each row compares three four-second plans on the same recorded drive.</p>
+      <p class="intro zh">每行共用同一段实车录像，对比三种方法选出的未来四秒轨迹。</p>
+      <details class="reading">
+        <summary><span class="en">How to read the comparison</span><span class="zh">如何看这组对比</span></summary>
+        <div class="en">
+          <p>The clip pauses at the decision frame. The colored lines show the same fixed plans from the moving camera’s viewpoint. All three backgrounds follow the recorded driver.</p>
+          <p>The first column shows the planner’s own choice. The second uses CatBoost with the same training targets as TabPlan. The third uses TabPlan. Identical paths mean two methods chose the same candidate.</p>
+          <p>Dots mark one-second intervals. Distances give the full length of each plan. In the overhead view, the white dashed line follows the recorded car and each square spans five meters. Paths close to the car may fall below the camera. Scores refer to the selected frame on a 0–100 scale. The results below cover the full benchmark.</p>
+        </div>
+        <div class="zh">
+          <p>视频会在决策帧短暂停留。彩线表示该时刻确定的轨迹，随摄像机视角变化。三列背景都沿实车当时的路线行驶。</p>
+          <p>第一列是原规划器的选择，第二列是使用相同监督标签的 CatBoost，第三列是 TabPlan。路线相同，表示两种方法选了同一条候选轨迹。</p>
+          <p>圆点按一秒间隔标注，右下角的数值为四秒轨迹全长。俯视图中，白色虚线是实车路线，每格五米。离车很近的轨迹可能落在相机画面下方。每列分数只对应当前决策帧，满分 100。完整评测结果见下方。</p>
+        </div>
+      </details>
+      <div id="scene-list"></div>
+      <noscript>Watch the six synchronized comparisons in the <a href="https://github.com/XinGao-bit/TabPlan#selected-scenes">project repository</a>.</noscript>
+    </section>
+    <section class="wrap results" id="results" aria-labelledby="results-label">
+      <div class="section-top">
+        <h2 id="results-label"><span class="en">Results across 18 planners</span><span class="zh">18 个规划器的整体表现</span></h2>
+        <a class="benchmark" href="https://github.com/autonomousvision/navsim">NAVSIM v2 ↗</a>
+      </div>
+      <p class="en">We held out one city at a time. TabPlan improved the score of every planner in this evaluation, raising the mean from <strong>39.45 to 44.23</strong>.</p>
+      <p class="zh">每次留出一座城市做测试，18 个规划器的跨城评测分数均有提升，平均分从 <strong>39.45 提高到 44.23</strong>。</p>
+      <div class="table-wrap">
+        <table>
+          <caption><span class="en">Mean EPDMS over 225 scene pairs from 76 driving logs. Higher is better.</span><span class="zh">76 段行车记录，225 组配对场景。表中为 EPDMS 均值，分数越高越好。</span></caption>
+          <thead><tr>
+            <th scope="col"><span class="en">Test split</span><span class="zh">测试划分</span></th>
+            <th scope="col"><span class="en">Original</span><span class="zh">原规划器</span></th>
+            <th scope="col">BH-CB</th><th scope="col">TabPlan</th>
+            <th scope="col"><span class="en">Gain</span><span class="zh">增益</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="en">Held-out city</span><span class="zh">留一城市</span></th><td>39.45</td><td>43.37</td><td>44.23</td><td>+4.78</td></tr>
+            <tr><th scope="row"><span class="en">Five-fold by log</span><span class="zh">按日志五折</span></th><td>39.45</td><td>44.23</td><td>44.66</td><td>+5.21</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="result-note en">BH-CB is the matched CatBoost selector. Gains are relative to the original planner. In a separate closed-loop test on 26 nuPlan v1.1 scenarios, a single-horizon version of TabPlan gained 7.35 points on average over native post-processing across four settings.</p>
+      <p class="result-note zh">BH-CB 是采用相同监督标签的 CatBoost 选择器。增益均相对原规划器计算。另在 nuPlan v1.1 的 26 个闭环场景中，单阶段版本的 TabPlan 相比原生后处理策略，在四组设置下平均提高 7.35 分。</p>
+    </section>
+    <section class="wrap overview" id="overview" aria-labelledby="overview-label">
+      <h2 id="overview-label"><span class="en">How TabPlan works</span><span class="zh">TabPlan 如何选路</span></h2>
+      <div class="en">
+        <p>At a fork, a car may already have a good path into the turn. In slower traffic, the same planner may choose a path that brings it too close to the car ahead. When should it keep its first choice, and when should it switch?</p>
+        <p>TabPlan compares the paths a planner already proposes. It uses records from other cities to estimate how a choice affects the next part of the drive. A frozen tabular model reads these examples, so the driving planner can stay unchanged.</p>
+      </div>
+      <div class="zh">
+        <p>遇到岔路，原规划器可能已经选对了转弯路线。到了走走停停的车流里，它又可能把车带得离前车太近。什么时候应该保留原方案，什么时候值得换一条路？</p>
+        <p>TabPlan 在规划器已有的几条路线中做选择。它把其他城市的行驶经验整理成表格，借助预训练好的表格基础模型，判断眼下的选择会怎样影响下一段行驶。原有规划器无需重新训练。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><span class="en">Selected camera clips adapted from </span><span class="zh">精选相机片段改编自 </span><a href="https://www.nuscenes.org/nuplan">nuPlan</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="https://github.com/XinGao-bit/TabPlan/blob/main/NOTICE.md"><span class="en">Credits &amp; terms</span><span class="zh">来源与许可</span></a></p>
+    <a href="#top"><span class="en">Back to top ↑</span><span class="zh">回到顶部 ↑</span></a>
+  </footer>
+</body>
+</html>
