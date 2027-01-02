@@ -3,29 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TabPlan | Trajectory selection for autonomous driving</title>
-  <meta name="description" content="Compare how three methods choose a four-second driving trajectory across six recorded scenes in Boston, Las Vegas, Pittsburgh and Singapore.">
+  <title>TabPlan | Few-shot trajectory selection for autonomous driving</title>
+  <meta name="description" content="TabPlan adapts driving planners using a few examples, without fine-tuning. Explore the research film, six driving scenes and results across 18 planners.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="TabPlan">
-  <meta property="og:description" content="How should a car choose between several plausible paths? Compare six driving scenes across four cities.">
+  <meta property="og:description" content="A frozen tabular foundation model improves trajectory selection across 18 driving planners. Watch the film and compare six scenes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://xingao-bit.github.io/TabPlan/">
   <meta property="og:image" content="https://xingao-bit.github.io/TabPlan/media/preview.jpg">
   <meta property="og:image:alt" content="TabPlan trajectory overlaid on a front-camera view at a fork in Singapore.">
   <link rel="canonical" href="https://xingao-bit.github.io/TabPlan/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="media/singapore-turn.webp" as="image">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="media/tabplan.jpg" as="image">
+  <link rel="stylesheet" href="style.css?v=11">
   <script src="scenes.js" defer></script>
-  <script src="player.js" defer></script>
+  <script src="player.js?v=11" defer></script>
 </head>
 <body id="top">
-  <a class="skip" href="#scenes"><span class="en">Skip to videos</span><span class="zh">跳至视频</span></a>
+  <a class="skip" href="#film"><span class="en">Skip to film</span><span class="zh">跳至短片</span></a>
   <header class="nav wrap">
+    <a class="brand" href="#top" aria-label="TabPlan"><img src="mark.svg" width="42" height="42" alt="">Tab<span>Plan</span></a>
     <nav aria-label="Sections">
-      <a href="#scenes"><span class="en">Scenes</span><span class="zh">场景对比</span></a>
-      <a href="#results"><span class="en">Results</span><span class="zh">实验结果</span></a>
-      <a href="#overview"><span class="en">Overview</span><span class="zh">研究简介</span></a>
+      <a href="#film"><span class="en">Film</span><span class="zh">短片</span></a>
+      <a href="#scenes"><span class="en">Scenes</span><span class="zh">场景</span></a>
+      <a href="#results"><span class="en">Results</span><span class="zh">结果</span></a>
+      <a href="#overview"><span class="en">Paper</span><span class="zh">论文</span></a>
     </nav>
     <div class="actions">
       <button type="button" id="locale" aria-label="Switch to Chinese" lang="zh-CN">中文</button>
@@ -36,33 +38,86 @@
     </div>
   </header>
   <main>
-    <section class="hero wrap" aria-labelledby="title">
-      <h1 id="title">
-        <span class="wordmark"><img src="mark.svg" width="70" height="70" alt="">Tab<span>Plan</span></span>
-        <span class="paper-title en">Continuation-Aware Trajectory Commitment for Autonomous Driving<br class="wide"> via Frozen Tabular Foundation Models</span>
-        <span class="paper-title zh">借助表格基础模型，在陌生城市选择合适的行驶轨迹</span>
-      </h1>
-      <p class="affiliations"><span><span class="en">Beijing Institute of Technology</span><span class="zh">北京理工大学</span></span><span><span class="en">Nanyang Technological University</span><span class="zh">南洋理工大学</span></span></p>
-      <p class="release"><span class="en">Paper submission is in progress. We will open-source the full codebase soon.</span><span class="zh">论文正在投稿中，全部代码将于近期开源。</span></p>
+    <section class="hero wrap" id="film" aria-labelledby="title">
+      <div class="lead">
+        <h1 id="title">
+          <span class="en">Few-shot adaptation for driving planners</span>
+          <span class="zh">让自动驾驶规划器<br>用少量经验适应新城市</span>
+        </h1>
+        <p class="summary en">TabPlan uses a frozen tabular foundation model and a few past driving examples to decide when to keep a planner’s first choice and when to switch paths.</p>
+        <p class="summary zh">同一个路口，规划器可能给出几条走法。TabPlan 借助通用表格基础模型，参考少量历史场景，判断该沿用首选轨迹，还是换一条更合适的路线。</p>
+        <ul class="advantages">
+          <li><span class="en">No driving-specific pretraining for the tabular model</span><span class="zh">表格基础模型无需自动驾驶领域专属预训练</span></li>
+          <li><span class="en">No fine-tuning for a new planner</span><span class="zh">无需针对新规划器微调</span></li>
+          <li><span class="en">No gradient updates at deployment</span><span class="zh">无需部署阶段梯度更新</span></li>
+        </ul>
+      </div>
+      <div class="cinema">
+        <div class="movie">
+          <div class="projection">
+          <video id="research-film" controls playsinline preload="none" width="1280" height="720" poster="media/tabplan.jpg"
+            src="media/tabplan.mp4" aria-label="TabPlan research film in English, with English captions"></video>
+          <button class="start-film" type="button" hidden>
+            <span class="watch">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 2.9v14.2L17.2 10Z"/></svg>
+              <span class="en">Play film</span><span class="zh">播放短片</span>
+              <span class="duration">2:26</span>
+            </span>
+          </button>
+          <div class="legible" lang="en" hidden aria-hidden="true"></div>
+          </div>
+          <div class="filmbar" hidden>
+            <button class="roll" type="button" aria-label="Play"></button>
+            <output class="elapsed" aria-live="off">0:00</output>
+            <input type="range" class="scrub" min="0" max="146" step="0.1" value="0" aria-label="Seek">
+            <span class="runtime">2:26</span>
+            <button class="sound" type="button" aria-label="Mute"></button>
+            <button class="full" type="button" aria-label="Full screen"></button>
+          </div>
+        </div>
+        <div class="chapters" role="group" aria-label="Film chapters">
+          <button type="button" data-at="35"><span>0:35</span><span class="en">Adaptation</span><span class="zh">三项优势</span></button>
+          <button type="button" data-at="66"><span>1:06</span><span class="en">Six scenes</span><span class="zh">六个场景</span></button>
+          <button type="button" data-at="108"><span>1:48</span><span class="en">Results</span><span class="zh">跨城表现</span></button>
+          <button type="button" data-at="116"><span>1:56</span><span class="en">Few-shot</span><span class="zh">少样本</span></button>
+          <button type="button" data-at="132"><span>2:12</span><span class="en">Closed loop</span><span class="zh">闭环验证</span></button>
+        </div>
+        <p class="movie-error" hidden><span class="en">Open the </span><a href="media/tabplan.mp4"><span class="en">MP4 file</span><span class="zh">直接打开 MP4 文件</span></a></p>
+      </div>
     </section>
+    <div class="highlights wrap">
+      <a href="#results">
+        <span class="measure">+5.06</span>
+        <span><b class="en">Cross-city EPDMS</b><b class="zh">跨城规划平均增益</b><span class="en">All 18 planners improved</span><span class="zh">18 个规划器全部提升</span></span>
+      </a>
+      <a href="#few-shot">
+        <span class="measure">¼</span>
+        <span><b class="en">of the data CatBoost used</b><b class="zh">仅用对照方法四分之一的样本</b><span class="en">128 vs. 512 scenes · six planners</span><span class="zh">6 个原生规划器，128 对 512 个场景</span></span>
+      </a>
+      <a href="#closed-loop">
+        <span class="measure">+7.35</span>
+        <span><b class="en">Closed-loop score</b><b class="zh">闭环测试平均增益</b><span class="en">26 scenarios on nuPlan</span><span class="zh">nuPlan 的 26 个场景</span></span>
+      </a>
+    </div>
+
     <section class="wrap gallery" id="scenes" aria-labelledby="scenes-label">
       <div class="section-top">
         <h2 id="scenes-label"><span class="en">Driving scenes</span><span class="zh">实车场景对比</span></h2>
         <div id="filters" class="filters" role="group" aria-label="Filter by city"></div>
         <select id="city" aria-label="Filter by city"></select>
       </div>
-      <p class="intro en">Each row compares three four-second plans on the same recorded drive.</p>
+      <p class="intro en">Each row compares four-second plans from the original planner, CatBoost and TabPlan on the same recorded drive.</p>
       <p class="intro zh">每行共用同一段实车录像，对比三种方法选出的未来四秒轨迹。</p>
       <details class="reading">
         <summary><span class="en">How to read the comparison</span><span class="zh">如何看这组对比</span></summary>
         <div class="en">
           <p>The clip pauses at the decision frame. The colored lines show the same fixed plans from the moving camera’s viewpoint. All three backgrounds follow the recorded driver.</p>
-          <p>The first column shows the planner’s own choice. The second uses CatBoost with the same training targets as TabPlan. The third uses TabPlan. Identical paths mean two methods chose the same candidate.</p>
+          <p>The first column shows the planner’s own choice. The second uses the CatBoost selector (BH-CB). The third uses TabPlan. Identical paths mean two methods chose the same candidate.</p>
           <p>Dots mark one-second intervals. Distances give the full length of each plan. In the overhead view, the white dashed line follows the recorded car and each square spans five meters. Paths close to the car may fall below the camera. Scores refer to the selected frame on a 0–100 scale. The results below cover the full benchmark.</p>
         </div>
         <div class="zh">
           <p>视频会在决策帧短暂停留。彩线表示该时刻确定的轨迹，随摄像机视角变化。三列背景都沿实车当时的路线行驶。</p>
-          <p>第一列是原规划器的选择，第二列是使用相同监督标签的 CatBoost，第三列是 TabPlan。路线相同，表示两种方法选了同一条候选轨迹。</p>
+          <p>第一列是原规划器的选择，第二列是 CatBoost 选择器（BH-CB），第三列是 TabPlan。路线相同，表示两种方法选了同一条候选轨迹。</p>
           <p>圆点按一秒间隔标注，右下角的数值为四秒轨迹全长。俯视图中，白色虚线是实车路线，每格五米。离车很近的轨迹可能落在相机画面下方。每列分数只对应当前决策帧，满分 100。完整评测结果见下方。</p>
         </div>
       </details>
@@ -71,43 +126,196 @@
     </section>
     <section class="wrap results" id="results" aria-labelledby="results-label">
       <div class="section-top">
-        <h2 id="results-label"><span class="en">Results across 18 planners</span><span class="zh">18 个规划器的整体表现</span></h2>
+        <h2 id="results-label"><span class="en">All 18 planners improved across cities</span><span class="zh">跨城测试中，18 个规划器全部提升</span></h2>
         <a class="benchmark" href="https://github.com/autonomousvision/navsim">NAVSIM v2 ↗</a>
       </div>
-      <p class="en">We held out one city at a time. TabPlan improved the score of every planner in this evaluation, raising the mean from <strong>39.45 to 44.23</strong>.</p>
-      <p class="zh">每次留出一座城市做测试，18 个规划器的跨城评测分数均有提升，平均分从 <strong>39.45 提高到 44.23</strong>。</p>
+      <p class="en">We tested end-to-end, vision-language-action and world-action planners in Boston, Las Vegas, Pittsburgh and Singapore. With each city held out in turn, TabPlan gained <strong>5.06 points</strong> on average over each planner’s original choice and <strong>1.15 points</strong> over CatBoost with the same supervision.</p>
+      <p class="zh">我们在波士顿、拉斯维加斯、匹兹堡和新加坡轮流留出一座城市测试，覆盖端到端、视觉语言动作和世界模型三类规划器。TabPlan 相比原规划器平均提高 <strong>5.06 分</strong>，比使用相同监督信息的 CatBoost 高 <strong>1.15 分</strong>。</p>
       <div class="table-wrap">
         <table>
-          <caption><span class="en">Mean EPDMS over 225 scene pairs from 76 driving logs. Higher is better.</span><span class="zh">76 段行车记录，225 组配对场景。表中为 EPDMS 均值，分数越高越好。</span></caption>
+          <caption><span class="en">Mean EPDMS for 225 scene pairs from 76 driving logs. Higher is better.</span><span class="zh">76 段行车记录，225 组配对场景。表中为 EPDMS 均值，越高越好。</span></caption>
           <thead><tr>
-            <th scope="col"><span class="en">Test split</span><span class="zh">测试划分</span></th>
+            <th scope="col"><span class="en">Test split</span><span class="zh">测试方式</span></th>
             <th scope="col"><span class="en">Original</span><span class="zh">原规划器</span></th>
-            <th scope="col">BH-CB</th><th scope="col">TabPlan</th>
+            <th scope="col">CatBoost</th><th scope="col">TabPlan</th>
             <th scope="col"><span class="en">Gain</span><span class="zh">增益</span></th>
           </tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="en">Held-out city</span><span class="zh">留一城市</span></th><td>39.45</td><td>43.37</td><td>44.23</td><td>+4.78</td></tr>
-            <tr><th scope="row"><span class="en">Five-fold by log</span><span class="zh">按日志五折</span></th><td>39.45</td><td>44.23</td><td>44.66</td><td>+5.21</td></tr>
+            <tr><th scope="row"><span class="en">Held-out city</span><span class="zh">跨城市</span></th><td>39.45</td><td>43.37</td><td>44.52</td><td>+5.06</td></tr>
+            <tr><th scope="row"><span class="en">Five folds by log</span><span class="zh">按日志五折</span></th><td>39.45</td><td>43.68</td><td>44.66</td><td>+5.21</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="result-note en">BH-CB is the matched CatBoost selector. Gains are relative to the original planner. In a separate closed-loop test on 26 nuPlan v1.1 scenarios, a single-horizon version of TabPlan gained 7.35 points on average over native post-processing across four settings.</p>
-      <p class="result-note zh">BH-CB 是采用相同监督标签的 CatBoost 选择器。增益均相对原规划器计算。另在 nuPlan v1.1 的 26 个闭环场景中，单阶段版本的 TabPlan 相比原生后处理策略，在四组设置下平均提高 7.35 分。</p>
+      <p class="result-note en">Gains use unrounded scores relative to the original planner. The 95% confidence interval for the cross-city gain is +4.31 to +5.82 points, with driving logs as clusters.</p>
+      <p class="result-note zh">增益按四舍五入前的原始分数计算。以行车日志为单位估计的跨城平均增益 95% 置信区间为 +4.31 至 +5.82 分。</p>
+      <div class="section-top study-head" id="few-shot">
+        <h2><span class="en">How much driving data does it take?</span><span class="zh">适应新环境需要多少行车数据？</span></h2>
+        <div class="cohorts" role="group" aria-label="Planner group">
+          <button type="button" data-group="8" aria-pressed="false"><span class="en">All 8</span><span class="zh">全部 8 个</span></button>
+          <button type="button" data-group="6" aria-pressed="true"><span class="en">6 native</span><span class="zh">原生 6 个</span></button>
+          <button type="button" data-group="5" aria-pressed="false"><span class="en">5 with scores</span><span class="zh">自带评分 5 个</span></button>
+        </div>
+      </div>
+      <div class="two-col experiment">
+        <div class="few-copy">
+          <div data-study="8" hidden>
+            <h3><span class="en">Half as many examples</span><span class="zh">用一半的历史场景超过对照</span></h3>
+            <p class="en">Across all eight planners in the few-shot study, TabPlan scored <strong>46.77 with 128 scenes</strong>. CatBoost MultiQuantile scored <strong>46.56 with 256</strong>. This group includes six native planners, ChainFlow-VLA S1 and Latent-WAM.</p>
+            <p class="zh">在少样本实验的全部 8 个规划器上，TabPlan 用 <strong>128 个场景取得 46.77 分</strong>，CatBoost MultiQuantile 用 <strong>256 个场景取得 46.56 分</strong>。本组包含 6 个原生规划器、ChainFlow-VLA S1 和 Latent-WAM。</p>
+          </div>
+          <div data-study="6">
+          <h3><span class="en">A quarter as many examples</span><span class="zh">只用四分之一的历史场景</span></h3>
+          <p class="en">Across six native planners and five random seeds, TabPlan scored <strong>48.66 with 128 scenes</strong>. CatBoost MultiQuantile scored <strong>48.45 with 512</strong>. Select a point on the curve to compare both methods with the same amount of data.</p>
+          <p class="zh">在 6 个原生规划器、5 个随机种子的实验中，TabPlan 用 <strong>128 个场景取得 48.66 分</strong>，CatBoost MultiQuantile 用 <strong>512 个场景取得 48.45 分</strong>。点选曲线上的数据点，可查看相同场景数下的两种方法得分。</p>
+          </div>
+          <div data-study="5" hidden>
+            <h3><span class="en">Within 0.02 points on one eighth of the data</span><span class="zh">样本量仅为八分之一，得分相差 0.02</span></h3>
+            <p class="en">Five native planners provide scores for their candidates. On these planners, TabPlan scored <strong>51.80 with 64 scenes</strong>, nearly matching CatBoost MultiQuantile at <strong>51.82 with 512</strong>.</p>
+            <p class="zh">5 个原生规划器能为候选轨迹打分。对这组规划器，TabPlan 只用 <strong>64 个场景就达到 51.80 分</strong>，与 CatBoost MultiQuantile 用 <strong>512 个场景取得的 51.82 分</strong> 接近。</p>
+          </div>
+          <p class="en">At each of the six data budgets, we also counted how often a decision cost more than 25 points compared with the original plan. Across all eight planners, TabPlan had <strong>14% to 32% fewer</strong> such losses than CatBoost MultiQuantile.</p>
+          <p class="zh">在全部 8 个规划器上，我们把相较原方案失分超过 25 分的情况记为一次大幅失分。逐档对齐历史场景数后，TabPlan 在六档预算下的大幅失分次数均少于 CatBoost MultiQuantile，降幅为 <strong>14% 至 32%</strong>。</p>
+        </div>
+        <figure class="learning" aria-labelledby="curve-caption">
+          <figcaption id="curve-caption"><span class="en">Mean EPDMS over five random seeds</span><span class="zh">五个随机种子的 EPDMS 均值</span></figcaption>
+          <div class="plot" data-study="8" hidden><svg viewBox="0 0 548 276" aria-hidden="true" focusable="false">
+            <path d="M49 232H535" stroke="#d8e2e4"/><text x="35" y="238" text-anchor="end">44</text>
+            <path d="M49 183H535" stroke="#d8e2e4"/><text x="35" y="189" text-anchor="end">45</text>
+            <path d="M49 134H535" stroke="#d8e2e4"/><text x="35" y="140" text-anchor="end">46</text>
+            <path d="M49 85H535" stroke="#d8e2e4"/><text x="35" y="91" text-anchor="end">47</text>
+            <path d="M49 36H535" stroke="#d8e2e4"/><text x="35" y="42" text-anchor="end">48</text>
+            <text x="75" y="263" text-anchor="middle">16</text>
+            <text x="161" y="263" text-anchor="middle">32</text>
+            <text x="247" y="263" text-anchor="middle">64</text>
+            <text x="333" y="263" text-anchor="middle">128</text>
+            <text x="419" y="263" text-anchor="middle">256</text>
+            <text x="505" y="263" text-anchor="middle">512</text>
+            <polyline points="75,177.7893 161,163.4626 247,161.4172 333,121.5583 419,106.5608 505,84.9416" fill="none" stroke="#aa571b" stroke-width="3.7" stroke-linejoin="round"/>
+            <rect x="69.8" y="172.5893" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="155.8" y="158.2626" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="241.8" y="156.2172" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="327.8" y="116.3583" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="413.8" y="101.3608" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="499.8" y="79.7416" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <polyline points="75,211.6749 161,160.5375 247,139.8334 333,96.2090 419,81.0977 505,40.1529" fill="none" stroke="#00786b" stroke-width="3.7" stroke-linejoin="round"/>
+            <circle cx="75" cy="211.6749" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="161" cy="160.5375" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="247" cy="139.8334" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="333" cy="96.2090" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="419" cy="81.0977" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="505" cy="40.1529" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            </svg>
+            <button type="button" style="left:5.8394%" data-n="16" data-tab="44.41" data-cb="45.11" aria-pressed="false" aria-label="16"></button>
+            <button type="button" style="left:21.5328%" data-n="32" data-tab="45.46" data-cb="45.40" aria-pressed="false" aria-label="32"></button>
+            <button type="button" style="left:37.2263%" data-n="64" data-tab="45.88" data-cb="45.44" aria-pressed="false" aria-label="64"></button>
+            <button type="button" style="left:52.9197%" data-n="128" data-tab="46.77" data-cb="46.25" aria-pressed="true" aria-label="128"></button>
+            <button type="button" style="left:68.6131%" data-n="256" data-tab="47.08" data-cb="46.56" aria-pressed="false" aria-label="256"></button>
+            <button type="button" style="left:84.3066%" data-n="512" data-tab="47.92" data-cb="47.00" aria-pressed="false" aria-label="512"></button></div>
+<div class="plot" data-study="6"><svg viewBox="0 0 548 276" aria-hidden="true" focusable="false">
+            <path d="M49 232H535" stroke="#d8e2e4"/><text x="35" y="238" text-anchor="end">46</text>
+            <path d="M49 183H535" stroke="#d8e2e4"/><text x="35" y="189" text-anchor="end">47</text>
+            <path d="M49 134H535" stroke="#d8e2e4"/><text x="35" y="140" text-anchor="end">48</text>
+            <path d="M49 85H535" stroke="#d8e2e4"/><text x="35" y="91" text-anchor="end">49</text>
+            <path d="M49 36H535" stroke="#d8e2e4"/><text x="35" y="42" text-anchor="end">50</text>
+            <text x="75" y="263" text-anchor="middle">16</text>
+            <text x="161" y="263" text-anchor="middle">32</text>
+            <text x="247" y="263" text-anchor="middle">64</text>
+            <text x="333" y="263" text-anchor="middle">128</text>
+            <text x="419" y="263" text-anchor="middle">256</text>
+            <text x="505" y="263" text-anchor="middle">512</text>
+            <polyline points="75,174.2907 161,178.2778 247,165.5683 333,140.6099 419,126.7008 505,112.0230" fill="none" stroke="#aa571b" stroke-width="3.7" stroke-linejoin="round"/>
+            <rect x="69.8" y="169.0907" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="155.8" y="173.0778" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="241.8" y="160.3683" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="327.8" y="135.4099" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="413.8" y="121.5008" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="499.8" y="106.8230" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <polyline points="75,202.7239 161,161.8628 247,136.0309 333,101.5132 419,93.8398 505,49.4094" fill="none" stroke="#00786b" stroke-width="3.7" stroke-linejoin="round"/>
+            <circle cx="75" cy="202.7239" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="161" cy="161.8628" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="247" cy="136.0309" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="333" cy="101.5132" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="419" cy="93.8398" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="505" cy="49.4094" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            </svg>
+            <button type="button" style="left:5.8394%" data-n="16" data-tab="46.60" data-cb="47.18" aria-pressed="false" aria-label="16"></button>
+            <button type="button" style="left:21.5328%" data-n="32" data-tab="47.43" data-cb="47.10" aria-pressed="false" aria-label="32"></button>
+            <button type="button" style="left:37.2263%" data-n="64" data-tab="47.96" data-cb="47.36" aria-pressed="false" aria-label="64"></button>
+            <button type="button" style="left:52.9197%" data-n="128" data-tab="48.66" data-cb="47.87" aria-pressed="true" aria-label="128"></button>
+            <button type="button" style="left:68.6131%" data-n="256" data-tab="48.82" data-cb="48.15" aria-pressed="false" aria-label="256"></button>
+            <button type="button" style="left:84.3066%" data-n="512" data-tab="49.73" data-cb="48.45" aria-pressed="false" aria-label="512"></button></div>
+<div class="plot" data-study="5" hidden><svg viewBox="0 0 548 276" aria-hidden="true" focusable="false">
+            <path d="M49 232H535" stroke="#d8e2e4"/><text x="35" y="238" text-anchor="end">50</text>
+            <path d="M49 183H535" stroke="#d8e2e4"/><text x="35" y="189" text-anchor="end">51</text>
+            <path d="M49 134H535" stroke="#d8e2e4"/><text x="35" y="140" text-anchor="end">52</text>
+            <path d="M49 85H535" stroke="#d8e2e4"/><text x="35" y="91" text-anchor="end">53</text>
+            <path d="M49 36H535" stroke="#d8e2e4"/><text x="35" y="42" text-anchor="end">54</text>
+            <text x="75" y="263" text-anchor="middle">16</text>
+            <text x="161" y="263" text-anchor="middle">32</text>
+            <text x="247" y="263" text-anchor="middle">64</text>
+            <text x="333" y="263" text-anchor="middle">128</text>
+            <text x="419" y="263" text-anchor="middle">256</text>
+            <text x="505" y="263" text-anchor="middle">512</text>
+            <polyline points="75,183.8027 161,194.2085 247,177.4157 333,160.3961 419,152.1912 505,142.8932" fill="none" stroke="#aa571b" stroke-width="3.7" stroke-linejoin="round"/>
+            <rect x="69.8" y="178.6027" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="155.8" y="189.0085" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="241.8" y="172.2157" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="327.8" y="155.1961" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="413.8" y="146.9912" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <rect x="499.8" y="137.6932" width="10.4" height="10.4" fill="#aa571b" stroke="white" stroke-width="1"/>
+            <polyline points="75,216.5434 161,178.3271 247,143.8014 333,121.5364 419,117.0948 505,87.8842" fill="none" stroke="#00786b" stroke-width="3.7" stroke-linejoin="round"/>
+            <circle cx="75" cy="216.5434" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="161" cy="178.3271" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="247" cy="143.8014" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="333" cy="121.5364" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="419" cy="117.0948" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            <circle cx="505" cy="87.8842" r="6.3" fill="#00786b" stroke="white" stroke-width="1.2"/>
+            </svg>
+            <button type="button" style="left:5.8394%" data-n="16" data-tab="50.32" data-cb="50.98" aria-pressed="false" aria-label="16"></button>
+            <button type="button" style="left:21.5328%" data-n="32" data-tab="51.10" data-cb="50.77" aria-pressed="false" aria-label="32"></button>
+            <button type="button" style="left:37.2263%" data-n="64" data-tab="51.80" data-cb="51.11" aria-pressed="false" aria-label="64"></button>
+            <button type="button" style="left:52.9197%" data-n="128" data-tab="52.25" data-cb="51.46" aria-pressed="true" aria-label="128"></button>
+            <button type="button" style="left:68.6131%" data-n="256" data-tab="52.35" data-cb="51.63" aria-pressed="false" aria-label="256"></button>
+            <button type="button" style="left:84.3066%" data-n="512" data-tab="52.94" data-cb="51.82" aria-pressed="false" aria-label="512"></button></div>
+          <div class="axis-title"><span class="en">Historical scenes</span><span class="zh">历史场景数</span></div>
+          <div class="readout" aria-live="polite"><span class="budget"><b id="selected-n">128</b> <span class="en">scenes</span><span class="zh">个场景</span></span>
+            <span class="series tab">TabPlan <b id="tab-score">48.66</b></span>
+            <span class="series cb">CatBoost MultiQuantile <b id="cb-score">47.87</b></span>
+          </div>
+        </figure>
+      </div>
+      <div class="two-col takeaways">
+        <div id="transfer">
+          <h3><span class="en">A new city and a new planner family</span><span class="zh">新城市，新规划器家族</span></h3>
+          <p class="en">We removed all reference examples from the test city and the target planner family. Mean EPDMS still rose from <strong>47.30 to 49.01</strong> across six planners from five families. Adding 16 examples from the new planner in other cities raised the score to <strong>49.38</strong>.</p>
+          <p class="zh">参考样本中同时剔除目标城市和目标规划器家族的记录后，来自 5 个家族的 6 个规划器平均分仍从 <strong>47.30 提高到 49.01</strong>。再加入该规划器在其他城市的 16 个历史场景，平均分升至 <strong>49.38</strong>。</p>
+        </div>
+        <div id="closed-loop">
+          <h3><span class="en">Closed-loop driving on nuPlan</span><span class="zh">nuPlan 闭环驾驶验证</span></h3>
+          <p class="en">In 26 scenarios from six independent driving logs, a single-horizon version of TabPlan scored <strong>83.94</strong> across four simulation settings on nuPlan v1.1. It gained <strong>7.35 points</strong> on average over the planners’ native post-processing.</p>
+          <p class="zh">在 nuPlan v1.1 的 6 段独立行车日志、26 个场景中，单阶段版 TabPlan 在四组闭环仿真设置下平均得分 <strong>83.94</strong>，相比规划器原生后处理平均提高 <strong>7.35 分</strong>。</p>
+        </div>
+      </div>
     </section>
     <section class="wrap overview" id="overview" aria-labelledby="overview-label">
-      <h2 id="overview-label"><span class="en">How TabPlan works</span><span class="zh">TabPlan 如何选路</span></h2>
+      <h2 id="overview-label"><span class="en">About the paper</span><span class="zh">论文介绍</span></h2>
+      <h3 lang="en">TabPlan: Few-Shot Trajectory Commitment for Frozen Driving Planners via Tabular Foundation Models</h3>
+      <p class="affiliations"><span class="en">Beijing Institute of Technology · Institute of Computing Technology, Chinese Academy of Sciences · Nanyang Technological University</span><span class="zh">北京理工大学 · 中国科学院计算技术研究所 · 南洋理工大学</span></p>
       <div class="en">
-        <p>At a fork, a car may already have a good path into the turn. In slower traffic, the same planner may choose a path that brings it too close to the car ahead. When should it keep its first choice, and when should it switch?</p>
-        <p>TabPlan compares the paths a planner already proposes. It uses records from other cities to estimate how a choice affects the next part of the drive. A frozen tabular model reads these examples, so the driving planner can stay unchanged.</p>
+        <p>At one junction in Singapore, the planner proposes a left turn but picks the right branch. At another junction it already makes the turn. A useful decision layer has to tell those cases apart.</p>
+        <p>TabPlan turns a few past driving scenes into a table of comparisons. It weighs what a change of path might gain now, what could go wrong and how the choice affects the next decision. The planner and the tabular foundation model both keep their original weights.</p>
       </div>
       <div class="zh">
-        <p>遇到岔路，原规划器可能已经选对了转弯路线。到了走走停停的车流里，它又可能把车带得离前车太近。什么时候应该保留原方案，什么时候值得换一条路？</p>
-        <p>TabPlan 在规划器已有的几条路线中做选择。它把其他城市的行驶经验整理成表格，借助预训练好的表格基础模型，判断眼下的选择会怎样影响下一段行驶。原有规划器无需重新训练。</p>
+        <p>在新加坡的一个路口，规划器已经给出了左转轨迹，最终却选了右侧路线。到了另一个路口，原本的左转方案就很合适。怎样才能判断什么时候该换，什么时候该保留？</p>
+        <p>TabPlan 把少量历史场景中的轨迹对比整理成表格，借助通用表格基础模型，权衡切换轨迹的即时收益、潜在风险和对下一步决策的影响。整个过程中，原规划器和表格基础模型的参数都保持不变。</p>
       </div>
+      <p class="release"><span class="en">Paper submission is in progress. We will open-source the full codebase soon.</span><span class="zh">论文正在投稿中，全部代码将于近期开源。</span></p>
+      <p class="files"><a href="media/tabplan.mp4" download><span class="en">Download film</span><span class="zh">下载英文短片</span> (MP4)</a><a href="media/tabplan.en.srt" download><span class="en">English captions</span><span class="zh">英文字幕</span> (SRT)</a><a href="https://github.com/XinGao-bit/TabPlan">GitHub ↗</a></p>
     </section>
+
   </main>
   <footer class="wrap">
-    <p><span class="en">Selected camera clips adapted from </span><span class="zh">精选相机片段改编自 </span><a href="https://www.nuscenes.org/nuplan">nuPlan</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="https://github.com/XinGao-bit/TabPlan/blob/main/NOTICE.md"><span class="en">Credits &amp; terms</span><span class="zh">来源与许可</span></a></p>
+    <p><span class="en">Camera footage and maps adapted from </span><span class="zh">相机画面与地图改编自 </span><a href="https://www.nuscenes.org/nuplan">nuPlan</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="https://github.com/XinGao-bit/TabPlan/blob/main/NOTICE.md"><span class="en">Credits &amp; terms</span><span class="zh">来源与许可</span></a></p>
     <a href="#top"><span class="en">Back to top ↑</span><span class="zh">回到顶部 ↑</span></a>
   </footer>
 </body>

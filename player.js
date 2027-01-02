@@ -35,6 +35,7 @@ function setLanguage() {
   $('#city').setAttribute('aria-label', lang ? '按城市筛选' : 'Filter by city')
   for (const option of $('#city').options) option.textContent = cities[option.value][lang]
   $('.nav nav').setAttribute('aria-label', lang ? '页面导航' : 'Sections')
+  filmLabels()
   players.forEach(p => p.labels())
 }
 
@@ -227,6 +228,133 @@ function createPlayer(scene, index) {
   }
   players.push({video, node, scene, labels})
 }
+// Film controls share the active player with the six camera comparisons.
+const movie = $('#research-film')
+const premiere = $('.start-film')
+const filmShell = $('.movie')
+const bar = $('.filmbar')
+const roll = $('.roll')
+const scrub = $('.scrub')
+const volumeSwitch = $('.sound')
+const largeScreen = $('.full')
+const captionLine = $('.legible')
+const filmCaptions = [[0.35, 3.28, "Watch the arrow in the left lane."], [3.43, 7.79, "The planner’s first choice, in red, veers to the right."], [7.99, 12.14, "Yet the left turn is already among the alternatives."], [12.34, 16.57, "Can we change that choice without retraining the planner?"], [17.17, 19.44, "That’s the idea behind TabPlan."], [19.57, 22.34, "A frozen tabular foundation model"], [22.35, 26.35, "reads a small table of driving examples from other cities."], [26.52, 30.64, "It estimates what we might gain or lose by switching paths,"], [30.77, 34.68, "including how that choice affects the next decision."], [35.12, 37.21, "The tabular model needs"], [37.22, 39.78, "no driving-specific pre-training."], [39.97, 43.19, "A new planner needs no fine-tuning."], [43.3, 46.81, "At deployment, there are no gradient updates."], [47.18, 50.85, "We tested 18 planners across three families."], [50.98, 54.93, "End-to-end models turn sensor data into driving paths."], [55.09, 57.49, "Vision-language-action models"], [57.5, 60.08, "combine visual information with language."], [60.19, 63.0, "World-action models anticipate"], [63.01, 65.62, "how the scene might change as the car moves."], [66.14, 69.51, "The coloured lines show four-second plans."], [69.54, 72.97, "In Singapore, TabPlan switches to the left lane."], [73.12, 77.24, "At another junction, the original plan already turns left,"], [77.32, 79.48, "so TabPlan keeps it."], [80.12, 83.07, "In Las Vegas, traffic slows."], [83.12, 86.67, "The shorter plan leaves more room ahead."], [87.1, 91.31, "In Pittsburgh, the two shorter paths end before the turn."], [91.34, 93.87, "TabPlan follows the curve."], [94.06, 96.03, "At this crossing in Boston,"], [96.04, 99.61, "its endpoint is closer to where the car actually went."], [101.06, 103.83, "On this bend, the planned distance falls"], [103.84, 107.82, "from 34.3 to 20.9 metres."], [108.14, 111.82, "Across four cities, all 18 planners improved."], [112.0, 115.91, "The average gain was 5.06 points."], [116.09, 118.63, "In a separate test with six planners,"], [118.69, 122.06, "TabPlan scored slightly higher than CatBoost"], [122.12, 124.88, "with just a quarter as many examples."], [125.1, 128.38, "The score rose even when we held out"], [128.39, 131.87, "both the city and the planner family."], [132.2, 134.92, "In 26 closed-loop scenarios,"], [134.93, 137.25, "a simpler version raised the mean score"], [137.26, 140.76, "by 7.35 points."]]
+const timeMark = seconds => Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+icons.audible = '<path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>'
+icons.silent = '<path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/>'
+function controlLabels() {
+  roll.innerHTML = icon(movie.paused ? 'play' : 'pause')
+  label(roll, movie.paused ? 'Play film' : 'Pause film', movie.paused ? '继续播放短片' : '暂停短片')
+  label(scrub, 'Seek in film', '调整短片进度')
+  volumeSwitch.innerHTML = icon(movie.muted ? 'silent' : 'audible')
+  label(volumeSwitch, movie.muted ? 'Unmute' : 'Mute', movie.muted ? '开启声音' : '静音')
+  largeScreen.innerHTML = icon(document.fullscreenElement ? 'close' : 'expand')
+  label(largeScreen, document.fullscreenElement ? 'Exit full screen' : 'Full screen', document.fullscreenElement ? '退出全屏' : '全屏播放')
+}
+function clockDisplay() {
+  const t = movie.currentTime
+  $('.elapsed').textContent = timeMark(t)
+  scrub.value = t
+  scrub.setAttribute('aria-valuetext',timeMark(t)+' / 2:26')
+  const cue = filmCaptions.find(([a,b])=>t>=a && t<b)
+  captionLine.hidden = t >= 141 || premiere.hidden === false
+  if (captionLine.textContent !== (cue?.[2] || '')) captionLine.textContent = cue?.[2] || ''
+}
+roll.onclick = () => movie.paused ? playFilm(movie.ended ? 0 : movie.currentTime) : movie.pause()
+movie.onclick = () => roll.click()
+movie.onpause = controlLabels
+scrub.oninput = () => { movie.currentTime = Number(scrub.value); clockDisplay() }
+volumeSwitch.onclick = () => { movie.muted = !movie.muted }
+movie.onvolumechange = controlLabels
+largeScreen.hidden = !document.fullscreenEnabled && !movie.webkitEnterFullscreen
+largeScreen.onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen()
+  else if (document.fullscreenEnabled) filmShell.requestFullscreen()
+  else if (movie.webkitEnterFullscreen) movie.webkitEnterFullscreen()
+}
+document.addEventListener('fullscreenchange', controlLabels)
+movie.onseeked = clockDisplay
+const chapters = [...document.querySelectorAll('.chapters button')]
+const points = [...document.querySelectorAll('.plot button')]
+movie.controls = false
+premiere.hidden = false
+function playFilm(time) {
+  if (active && active !== movie) active.pause()
+  active = movie
+  premiere.hidden = true
+  bar.hidden = false
+  if (movie.error) movie.load()
+  movie.currentTime = time
+  movie.play().catch(error => {
+    if (error.name !== 'AbortError') $('.movie-error').hidden = false
+  })
+}
+premiere.onclick = () => {playFilm(0); roll.focus({preventScroll:true})}
+movie.onplay = () => {
+  controlLabels()
+  clockDisplay()
+  if (active && active !== movie) active.pause()
+  active = movie
+  $('.movie-error').hidden = true
+}
+movie.onended = () => {
+  clockDisplay()
+  controlLabels()
+  label(roll, 'Replay film', '重播短片')
+}
+movie.onerror = () => { $('.movie-error').hidden = false }
+movie.ontimeupdate = () => {
+  clockDisplay()
+  for (const [i,btn] of chapters.entries()) {
+    const end = Number(chapters[i+1]?.dataset.at || 141)
+    if (movie.currentTime >= Number(btn.dataset.at) && movie.currentTime < end) btn.setAttribute('aria-current','true')
+    else btn.removeAttribute('aria-current')
+  }
+}
+for (const btn of chapters) btn.onclick = () => {
+  const bounds = movie.getBoundingClientRect()
+  if (bounds.top < 0 || bounds.bottom > innerHeight) movie.scrollIntoView({block:'center',behavior:'instant'})
+  playFilm(Number(btn.dataset.at))
+}
+
+const cohorts = [...document.querySelectorAll('.cohorts button')]
+for (const b of cohorts) b.onclick = () => {
+  for (const item of cohorts) item.setAttribute('aria-pressed',String(item===b))
+  for (const item of document.querySelectorAll('[data-study]')) item.hidden = item.dataset.study !== b.dataset.group
+  const budget = b.dataset.group === '5' ? '64' : '128'
+  showBudget(points.find(p=>!p.parentElement.hidden && p.dataset.n===budget))
+}
+function showBudget(btn) {
+  for (const x of points) x.setAttribute('aria-pressed', String(x===btn))
+  $('#tab-score').textContent = btn.dataset.tab
+  $('#cb-score').textContent = btn.dataset.cb
+  $('#selected-n').textContent = btn.dataset.n
+}
+for (const btn of points) {
+  btn.onclick = () => showBudget(btn)
+  btn.onkeydown = evt => {
+    const k = evt.key
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft') return
+    evt.preventDefault()
+    const activePoints = points.filter(p=>!p.parentElement.hidden)
+    const i=activePoints.indexOf(btn)
+    const next = activePoints[Math.max(0,Math.min(activePoints.length-1,i+(k==='ArrowRight'?1:-1)))]
+    next.focus({preventScroll:true})
+    showBudget(next)
+  }
+}
+function filmLabels() {
+  controlLabels()
+  label(movie, 'TabPlan research film with English narration and captions', 'TabPlan 研究短片，英语旁白与英文字幕')
+  $('.chapters').setAttribute('aria-label', lang ? '短片章节' : 'Film chapters')
+  $('.cohorts').setAttribute('aria-label',lang?'规划器分组':'Planner group')
+  for (const btn of points) {
+    const {n,tab,cb} = btn.dataset
+    label(btn,n+' scenes, TabPlan '+tab+', CatBoost '+cb,n+' 个场景，TabPlan '+tab+'，CatBoost '+cb)
+  }
+}
+
+
 scenes.forEach(createPlayer)
 setLanguage()
 document.addEventListener('keydown', e => {
@@ -246,6 +374,6 @@ if ('IntersectionObserver' in window) {
     for (const entry of entries) if (!entry.isIntersecting && !enlarged) entry.target.pause()
   })
   players.forEach(p => observer.observe(p.video))
+  observer.observe(movie)
 }
 if (scenes.some(s => '#' + s.id === location.hash)) $(location.hash).scrollIntoView()
-
